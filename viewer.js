@@ -6,6 +6,8 @@ const container = document.getElementById('viewer-canvas-container');
 const statusEl = document.getElementById('viewer-status');
 const distanceSlider = document.getElementById('distance-slider');
 const distanceValueEl = document.getElementById('distance-value');
+const speedSlider = document.getElementById('speed-slider');
+const speedValueEl = document.getElementById('speed-value');
 const replayBtn = document.getElementById('replay-btn');
 
 if (container) {
@@ -42,8 +44,6 @@ if (container) {
     TWO: THREE.TOUCH.DOLLY_ROTATE,
   };
   controls.update();
-
-  // High-contrast studio lighting so the wooden model stands out clearly from the black stage
   const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 1.7);
   scene.add(hemiLight);
 
@@ -61,10 +61,8 @@ if (container) {
   const warmFill = new THREE.DirectionalLight(0xff4d6d, 0.75);
   warmFill.position.set(2.4, -1.2, -3.8);
   scene.add(warmFill);
-
-  // Grounded pedestal disc so the catapult looks like it is sitting on a surface
   const stageFloor = new THREE.Mesh(
-    new THREE.CircleGeometry(1.6, 64),
+    new THREE.CircleGeometry(6.6, 96),
     new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       roughness: 0.78,
@@ -88,27 +86,28 @@ if (container) {
   stageRing.rotation.x = -Math.PI / 2;
   stageRing.position.y = -0.795;
   scene.add(stageRing);
-
-  // Model references for click-to-pullback and launch animation
   let loadedModel = null;
   let pouchNode = null;
   let cordNode = null;
   let floorY = -0.8;
   let modelRadius = 1.4;
+  const pouchWorldOrigin = new THREE.Vector3(0, 0.35, 0);
   const pouchRestPos = new THREE.Vector3();
   const cordRestPos = new THREE.Vector3();
   const cordRestScale = new THREE.Vector3(1, 1, 1);
-  const cordAnchorLocal = new THREE.Vector3(-1.26, 1.15, 0);
-  const pouchWorldOrigin = new THREE.Vector3(0, 0.35, 0);
-
-  const PULL_ANGLE_RAD = (55 * Math.PI) / 180;
+  const cordAnchorLocal = new THREE.Vector3();
+  const cordMaterialStates = [];
+  const slingHighlightColor = new THREE.Color(0x3b82f6);
+  const PULLBACK_ANGLE_RAD = (55 * Math.PI) / 180;
+  const LAUNCH_ANGLE_RAD = PULLBACK_ANGLE_RAD;
   const PULLBACK_DISTANCE_LOCAL = 2.4;
-  const PULLBACK_DURATION = 0.58;
-  const SNAP_DURATION = 0.12;
-  const FLIGHT_DURATION = 1.45;
-
+  const PULLBACK_DURATION = 0.55;
+  const RELEASE_DURATION = 0.14;
+  const FLIGHT_DURATION = 1.55;
+  const RESET_PAUSE = 0.25;
   let travelDistance = parseFloat(distanceSlider?.value || '3.6');
-  let animState = 'idle'; // 'idle' | 'pullback' | 'snap' | 'flight'
+  let animationSpeed = parseFloat(speedSlider?.value || '1');
+  let animState = 'idle';
   let stateElapsed = 0;
   let hasUserInteracted = false;
 
@@ -117,7 +116,6 @@ if (container) {
   });
 
   function fitCameraToModel() {
-    // Frame both the model and the projectile landing zone inside the black square
     const combinedBox = new THREE.Box3();
     if (loadedModel) {
       combinedBox.expandByObject(loadedModel);
@@ -143,24 +141,14 @@ if (container) {
     controls.maxDistance = radius * 4.5;
     controls.update();
   }
-
-  // Compute true parabolic launch path starting from the pouch and landing at floorY
-  function createLaunchCurve(origin, distance) {
+  function createEffectCurve(origin, distance) {
     const start = origin.clone();
-    const end = new THREE.Vector3(origin.x + distance, floorY + 0.08, origin.z - 0.08);
-    const peakHeight = origin.y + Math.sin(PULL_ANGLE_RAD) * distance * 0.44 + 0.55;
-    const controlY = 2 * peakHeight - 0.5 * (start.y + end.y);
-    const control = new THREE.Vector3(
-      origin.x + distance * 0.48,
-      controlY,
-      (start.z + end.z) * 0.5
-    );
-
+    const end = new THREE.Vector3(origin.x + distance, floorY + 0.1, origin.z);
+    const controlX = origin.x + distance * 0.5;
+    const controlY = origin.y + Math.tan(LAUNCH_ANGLE_RAD) * distance * 0.5;
+    const control = new THREE.Vector3(controlX, controlY, origin.z);
     return new THREE.QuadraticBezierCurve3(start, control, end);
-  }
-
-  let pathCurve = createLaunchCurve(pouchWorldOrigin, travelDistance);
-
+  }  let pathCurve = createEffectCurve(pouchWorldOrigin, travelDistance);
   const pathLine = new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(pathCurve.getPoints(72)),
     new THREE.LineBasicMaterial({
@@ -171,20 +159,12 @@ if (container) {
   );
   scene.add(pathLine);
 
-  // Landing target ring so the user can see exactly where the projectile lands
   const landingMarker = new THREE.Mesh(
-    new THREE.RingGeometry(0.14, 0.22, 32),
-    new THREE.MeshBasicMaterial({
-      color: 0xff173d,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.85,
-    })
+    new THREE.RingGeometry(0.18, 0.3, 48),
+    new THREE.MeshBasicMaterial({ color: 0xff173d, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
   );
   landingMarker.rotation.x = -Math.PI / 2;
   scene.add(landingMarker);
-
-  // Stylized, non-physical glowing projectile orb
   const orbGroup = new THREE.Group();
   const orbCore = new THREE.Mesh(
     new THREE.SphereGeometry(0.1, 24, 24),
@@ -216,24 +196,60 @@ if (container) {
   scene.add(orbGroup);
 
   function updatePathGeometry() {
-    pathCurve = createLaunchCurve(pouchWorldOrigin, travelDistance);
+    pathCurve = createEffectCurve(pouchWorldOrigin, travelDistance);
     pathLine.geometry.dispose();
     pathLine.geometry = new THREE.BufferGeometry().setFromPoints(pathCurve.getPoints(72));
-    const endPoint = pathCurve.getPointAt(1);
-    landingMarker.position.set(endPoint.x, floorY + 0.01, endPoint.z);
+    const landingPoint = pathCurve.getPointAt(1);
+    landingMarker.position.set(landingPoint.x, floorY + 0.015, landingPoint.z);
+    if (animState === 'landed') orbGroup.position.copy(landingPoint);
   }
 
   function syncOutputs() {
-    if (distanceValueEl) {
-      distanceValueEl.textContent = `${travelDistance.toFixed(1)} units`;
+    if (distanceValueEl) distanceValueEl.textContent = `${travelDistance.toFixed(1)} units`;
+    if (speedValueEl) speedValueEl.textContent = `${animationSpeed.toFixed(1)}×`;
+  }
+
+  function startVisualAnimation() {
+    if (animState !== 'idle') return;
+    animState = 'pullback';
+    stateElapsed = 0;
+    orbGroup.position.copy(pouchWorldOrigin);
+  }
+
+  function applySlingPullback(amount) {
+    const pullBackX = -Math.cos(PULLBACK_ANGLE_RAD) * PULLBACK_DISTANCE_LOCAL * amount;
+    const pullDownLocalY = Math.sin(PULLBACK_ANGLE_RAD) * PULLBACK_DISTANCE_LOCAL * amount;
+    if (pouchNode) {
+      pouchNode.position.set(pouchRestPos.x + pullBackX, pouchRestPos.y + pullDownLocalY, pouchRestPos.z);
+      pouchNode.getWorldPosition(orbGroup.position);
+    }
+    if (cordNode) {
+      const sx = cordRestScale.x + amount * 0.55;
+      const sy = cordRestScale.y + amount * 1.15;
+      cordNode.scale.set(sx, sy, cordRestScale.z);
+      cordNode.position.set(
+        cordRestPos.x - cordAnchorLocal.x * (sx - cordRestScale.x),
+        cordRestPos.y - cordAnchorLocal.y * (sy - cordRestScale.y),
+        cordRestPos.z
+      );
+    }
+    for (const state of cordMaterialStates) {
+      state.material.emissive.copy(state.color).lerp(slingHighlightColor, amount * 0.8);
+      state.material.emissiveIntensity = state.intensity + amount * 0.7;
     }
   }
 
-  function startShotAnimation() {
-    animState = 'pullback';
-    stateElapsed = 0;
+  function resetSlingPose() {
+    if (pouchNode) pouchNode.position.copy(pouchRestPos);
+    if (cordNode) {
+      cordNode.position.copy(cordRestPos);
+      cordNode.scale.copy(cordRestScale);
+    }
+    for (const state of cordMaterialStates) {
+      state.material.emissive.copy(state.color);
+      state.material.emissiveIntensity = state.intensity;
+    }
   }
-
   function renderBlenderPartSnapshots(sourceModel) {
     const partBindings = [
       { nodeName: 'wood_frame', imgId: 'part-img-wood', viewDir: new THREE.Vector3(0.55, 0.42, 0.72), bg: 0x000000 },
@@ -307,14 +323,11 @@ if (container) {
     snapRenderer.dispose();
     snapRenderer.forceContextLoss();
   }
-
-  // Load Blender GLB model, flip right-side up, and center at (0, 0, 0)
   const loader = new GLTFLoader();
   loader.load(
     './physics.glb',
     (gltf) => {
       const model = gltf.scene;
-      // Flip 180 deg around X so the slingshot sits right-side up
       model.rotation.x = Math.PI;
       model.updateMatrixWorld(true);
 
@@ -360,9 +373,14 @@ if (container) {
         const worldAnchor = new THREE.Vector3(cordBox.max.x, cordBox.min.y, cordBox.getCenter(new THREE.Vector3()).z);
         cordNode.worldToLocal(worldAnchor);
         cordAnchorLocal.copy(worldAnchor);
-      }
-
-      renderBlenderPartSnapshots(model);
+        cordNode.traverse((child) => {
+          if (!child.isMesh) return;
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          for (const material of materials) {
+            if (material?.emissive) cordMaterialStates.push({ material, color: material.emissive.clone(), intensity: material.emissiveIntensity });
+          }
+        });
+      }      renderBlenderPartSnapshots(model);
       scene.add(model);
       updatePathGeometry();
       fitCameraToModel();
@@ -380,51 +398,34 @@ if (container) {
       }
     }
   );
-
-  // Click/tap on model (without triggering on orbit drags) fires the 55-deg pullback & shot
-  const raycaster = new THREE.Raycaster();
   const pointerDownPos = new THREE.Vector2();
   let pointerIsDown = false;
 
-  renderer.domElement.addEventListener('pointerdown', (e) => {
+  renderer.domElement.addEventListener('pointerdown', (event) => {
     pointerIsDown = true;
-    pointerDownPos.set(e.clientX, e.clientY);
+    pointerDownPos.set(event.clientX, event.clientY);
   });
 
-  renderer.domElement.addEventListener('pointerup', (e) => {
+  renderer.domElement.addEventListener('pointerup', (event) => {
     if (!pointerIsDown) return;
     pointerIsDown = false;
-    const dx = e.clientX - pointerDownPos.x;
-    const dy = e.clientY - pointerDownPos.y;
-    if (Math.hypot(dx, dy) > 6) return; // Ignore orbit drags
-
-    if (loadedModel) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      const ndc = new THREE.Vector2(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1
-      );
-      raycaster.setFromCamera(ndc, camera);
-      const hits = raycaster.intersectObject(loadedModel, true);
-      if (hits.length > 0) {
-        startShotAnimation();
-      }
-    }
-  });
-
-  distanceSlider?.addEventListener('input', (e) => {
+    if (Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y) > 6) return;
+    startVisualAnimation();
+  });  distanceSlider?.addEventListener('input', (e) => {
     travelDistance = parseFloat(e.target.value);
     updatePathGeometry();
     syncOutputs();
   });
 
-  replayBtn?.addEventListener('click', () => {
-    startShotAnimation();
+  speedSlider?.addEventListener('input', (e) => {
+    animationSpeed = parseFloat(e.target.value);
+    syncOutputs();
   });
 
+  replayBtn?.addEventListener('click', () => {
+    startVisualAnimation();
+  });
   syncOutputs();
-
-  // Responsive resize handling for the black square stage
   const resizeViewer = () => {
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -442,42 +443,6 @@ if (container) {
   }
   window.addEventListener('resize', resizeViewer);
 
-  function applyPullbackPose(amount) {
-    // Pull pouch back & down at 55 degrees while pinning the sling cord's fork anchor so it stretches in place
-    const pullBackX = -Math.cos(PULL_ANGLE_RAD) * PULLBACK_DISTANCE_LOCAL * amount;
-    const pullDownLocalY = Math.sin(PULL_ANGLE_RAD) * PULLBACK_DISTANCE_LOCAL * amount;
-
-    if (pouchNode) {
-      pouchNode.position.set(
-        pouchRestPos.x + pullBackX,
-        pouchRestPos.y + pullDownLocalY,
-        pouchRestPos.z
-      );
-      pouchNode.getWorldPosition(orbGroup.position);
-    }
-    if (cordNode) {
-      const sx = cordRestScale.x + amount * 0.55;
-      const sy = cordRestScale.y + amount * 1.15;
-      cordNode.scale.set(sx, sy, cordRestScale.z);
-      // Compensate position so the fork attachment stays pinned while the cord stretches
-      cordNode.position.set(
-        cordRestPos.x - cordAnchorLocal.x * (sx - cordRestScale.x),
-        cordRestPos.y - cordAnchorLocal.y * (sy - cordRestScale.y),
-        cordRestPos.z
-      );
-    }
-  }
-
-  function resetRestPose() {
-    if (pouchNode) {
-      pouchNode.position.copy(pouchRestPos);
-    }
-    if (cordNode) {
-      cordNode.position.copy(cordRestPos);
-      cordNode.scale.copy(cordRestScale);
-    }
-  }
-
   const clock = new THREE.Clock();
 
   function animate() {
@@ -485,40 +450,39 @@ if (container) {
     const delta = Math.min(clock.getDelta(), 0.05);
 
     if (animState === 'pullback') {
-      stateElapsed += delta;
+      stateElapsed += delta * animationSpeed;
       const t = Math.min(stateElapsed / PULLBACK_DURATION, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      applyPullbackPose(eased);
-
+      applySlingPullback(1 - Math.pow(1 - t, 3));
+      if (t >= 1) { animState = 'release'; stateElapsed = 0; }
+    } else if (animState === 'release') {
+      stateElapsed += delta * animationSpeed;
+      const t = Math.min(stateElapsed / RELEASE_DURATION, 1);
+      applySlingPullback(1 - t);
       if (t >= 1) {
-        animState = 'snap';
-        stateElapsed = 0;
-      }
-    } else if (animState === 'snap') {
-      stateElapsed += delta;
-      const t = Math.min(stateElapsed / SNAP_DURATION, 1);
-      applyPullbackPose(1 - t);
-
-      if (t >= 1) {
-        resetRestPose();
+        resetSlingPose();
         animState = 'flight';
         stateElapsed = 0;
+        orbGroup.position.copy(pouchWorldOrigin);
       }
     } else if (animState === 'flight') {
-      stateElapsed += delta;
+      stateElapsed += delta * animationSpeed;
       const t = Math.min(stateElapsed / FLIGHT_DURATION, 1);
-      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      orbGroup.position.copy(pathCurve.getPointAt(eased));
-
+      orbGroup.position.copy(pathCurve.getPointAt(1 - Math.pow(1 - t, 3)));
       if (t >= 1) {
+        animState = 'reset';
+        stateElapsed = 0;
+        orbGroup.position.copy(pathCurve.getPointAt(1));
+      }
+    } else if (animState === 'reset') {
+      stateElapsed += delta * animationSpeed;
+      if (stateElapsed >= RESET_PAUSE) {
+        orbGroup.position.copy(pouchWorldOrigin);
         animState = 'idle';
         stateElapsed = 0;
-        orbGroup.position.copy(pouchWorldOrigin);
       }
     } else {
       orbGroup.position.copy(pouchWorldOrigin);
     }
-
     const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.12;
     orbInnerGlow.scale.setScalar(pulse);
     orbOuterGlow.scale.setScalar(1 + (pulse - 1) * 1.4);
