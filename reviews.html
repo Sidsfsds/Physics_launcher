@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Reviews — Model Catapult Physics Showcase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="abstract-bg" aria-hidden="true">
+    <div class="tri tri-blue-main"></div>
+    <div class="tri tri-rand-1"></div>
+    <div class="tri tri-rand-2"></div>
+    <div class="tri tri-rand-3"></div>
+    <div class="tri tri-rand-4"></div>
+    <div class="tri tri-rand-5"></div>
+    <div class="tri tri-rand-6"></div>
+    <div class="tri tri-rand-7"></div>
+    <div class="tri tri-rand-8"></div>
+    <div class="tri tri-rand-9"></div>
+    <div class="tri tri-rand-10"></div>
+    <div class="tri tri-rand-11"></div>
+    <div class="tri tri-rand-12"></div>
+    <div class="tri tri-rand-13"></div>
+    <div class="tri tri-rand-14"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Model Catapult Showcase</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html">Product</a>
+        <a class="nav-link active" href="reviews.html">Product Reviews</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Physics Model Catapult · Page 2</span>
+      </div>
+      <h1>Product Reviews</h1>
+      <p>
+        Hands-on physics test reviews of our model catapult—evaluating projectile range,
+        elastic-to-kinetic energy conversion efficiency, and structural consistency across 15
+        controlled lab launches.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-accent" href="#review-list">Read Test Reviews</a>
+        <a class="btn btn-primary" href="index.html">&larr; Back to Product</a>
+      </div>
+    </section>
+
+    <main id="review-list">
+      <div class="section-header">
+        <h2 class="section-title">Model Catapult Performance Reviews</h2>
+        <div class="filter-pills" role="group" aria-label="Filter product reviews">
+          <button class="pill active" type="button" data-filter="all">All</button>
+          <button class="pill" type="button" data-filter="kinematics">Kinematics</button>
+          <button class="pill" type="button" data-filter="energy">Energy</button>
+          <button class="pill" type="button" data-filter="reliability">Reliability</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card" data-category="kinematics">
+          <div class="card-top">
+            <span class="badge badge-red">Kinematics</span>
+            <span class="score">9.6 / 10</span>
+          </div>
+          <h2>Projectile Range &amp; Trajectory Accuracy</h2>
+          <p>
+            Achieved a peak range of 4.82 m at a 43&deg; launch angle with a 28 g foam sphere,
+            matching ideal parabolic kinematics within 4.1% after accounting for aerodynamic drag.
+          </p>
+          <div class="card-meta">
+            <span>15 Lab Trials</span>
+            <span class="verdict-red">4.82 m Peak Range</span>
+          </div>
+        </article>
+
+        <article class="card" data-category="energy">
+          <div class="card-top">
+            <span class="badge badge-blue">Energy</span>
+            <span class="score">9.1 / 10</span>
+          </div>
+          <h2>Energy Transfer Efficiency</h2>
+          <p>
+            Converted 2.15 J of stored elastic potential energy into 1.38 J of projectile kinetic
+            energy (64.2% efficiency), giving an average launch speed of 9.93 m/s.
+          </p>
+          <div class="card-meta">
+            <span>v&#8320; = 9.93 m/s</span>
+            <span class="verdict">64.2% Efficiency</span>
+          </div>
+        </article>
+
+        <article class="card" data-category="reliability">
+          <div class="card-top">
+            <span class="badge badge-red">Reliability</span>
+            <span class="score">9.3 / 10</span>
+          </div>
+          <h2>Stability &amp; Landing Consistency</h2>
+          <p>
+            The weighted birch base held firm with zero lift during rapid arm arrest, keeping the
+            full-draw landing cluster within a tight &plusmn;9 cm spread.
+          </p>
+          <div class="card-meta">
+            <span>&plusmn;9 cm Spread</span>
+            <span class="verdict-red">Lab Approved</span>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="footer">
+      Model Catapult Physics Project &bull; Page 2: Product Reviews &bull;
+      <a href="index.html">Return to Product</a>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

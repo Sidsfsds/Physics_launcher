@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product — Model Catapult Physics Showcase</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="abstract-bg" aria-hidden="true">
+    <div class="tri tri-blue-main"></div>
+    <div class="tri tri-rand-1"></div>
+    <div class="tri tri-rand-2"></div>
+    <div class="tri tri-rand-3"></div>
+    <div class="tri tri-rand-4"></div>
+    <div class="tri tri-rand-5"></div>
+    <div class="tri tri-rand-6"></div>
+    <div class="tri tri-rand-7"></div>
+    <div class="tri tri-rand-8"></div>
+    <div class="tri tri-rand-9"></div>
+    <div class="tri tri-rand-10"></div>
+    <div class="tri tri-rand-11"></div>
+    <div class="tri tri-rand-12"></div>
+    <div class="tri tri-rand-13"></div>
+    <div class="tri tri-rand-14"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Model Catapult Showcase</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link active" href="index.html">Product</a>
+        <a class="nav-link" href="reviews.html">Product Reviews</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Physics Model Catapult &middot; Flagship Edition</span>
+      </div>
+      <h1>Product</h1>
+      <p>
+        Meet the <span class="hl-blue">PRECISION-ENGINEERED</span> tabletop slingshot catapult built for
+        <span class="hl-red">EXPLOSIVE</span> launch power and <span class="hl-blue">PINPOINT</span> physics
+        demonstrations. Click the 3D model below to pull back, feel the tension, and watch it fly!
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#viewer-section">Launch 3D Experience</a>
+        <a class="btn btn-accent" href="reviews.html">See Product Reviews &rarr;</a>
+      </div>
+    </section>
+
+    <section id="viewer-section" class="viewer-showcase" aria-label="Interactive 3D Model Viewer">
+      <div class="viewer-layout">
+        <div class="viewer-stage-wrap">
+          <div id="viewer-canvas-container" class="viewer-stage">
+            <div id="viewer-status" class="viewer-status">Loading 3D wooden model&hellip;</div>
+          </div>
+          <div class="viewer-hint">
+            Click model to pull back &amp; shoot &bull; Drag to orbit &bull; Scroll or pinch to zoom
+          </div>
+        </div>
+
+        <aside class="control-panel" aria-label="Visual Effect Controls">
+          <div class="control-header">
+            <span class="badge badge-blue">Interactive 3D</span>
+            <h2>Model &amp; Effect Controls</h2>
+            <p>Click the wooden slingshot to pull it back 55&deg; and launch the glowing projectile.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="distance-slider">Effect Travel Distance</label>
+              <output id="distance-value" for="distance-slider">3.6 units</output>
+            </div>
+            <input id="distance-slider" class="slider" type="range" min="1.5" max="5.5" step="0.1" value="3.6" />
+          </div>
+
+          <div class="control-actions">
+            <button id="replay-btn" class="btn btn-accent btn-full" type="button">
+              Replay Shot Animation
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="model-parts" class="parts-showcase" aria-label="Blender Model Parts Breakdown">
+      <div class="parts-header">
+        <div>
+          <span class="badge badge-red">Built For Performance</span>
+          <h2>Three Precision Parts. <span class="hl-blue">ZERO</span> Compromise.</h2>
+        </div>
+        <p class="parts-subtitle">
+          Every shot starts with <span class="hl-red">REAL</span> engineered components straight from our 3D Blender build.
+        </p>
+      </div>
+
+      <div class="parts-list">
+        <article class="part-row">
+          <div class="part-media">
+            <img id="part-img-wood" class="part-img" alt="Wooden support frame piece from the Blender catapult model" />
+            <div class="callout callout-top-left">
+              <span class="callout-pill badge-blue">Fork Tips &rarr;</span>
+            </div>
+            <div class="callout callout-bottom-right">
+              <span class="callout-pill badge-red">&nwarr; Rock-Solid Base</span>
+            </div>
+          </div>
+
+          <div class="part-arrow" aria-hidden="true">
+            <span class="arrow-shaft"></span>
+            <span class="arrow-head"></span>
+          </div>
+
+          <div class="part-info">
+            <span class="badge badge-blue">Part 1 &middot; Unstoppable Support</span>
+            <h3>Wooden Frame</h3>
+            <p>
+              Crafted for <span class="hl-blue">ROCK-SOLID</span> stability, this hardwood frame locks down the entire
+              launch platform with <span class="hl-red">ZERO</span> wobble. Its twin fork arms anchor the tension
+              system so every ounce of force goes straight into the shot.
+            </p>
+            <ul class="part-notes">
+              <li><span class="note-arrow">&rarr;</span> <span class="hl-blue">ULTRA-RIGID</span> frame stays motionless under heavy draw</li>
+              <li><span class="note-arrow">&rarr;</span> Twin fork arms lock both ends of the band in place</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="part-row">
+          <div class="part-media">
+            <img id="part-img-cord" class="part-img" alt="Elastic sling cord piece from the Blender catapult model" />
+            <div class="callout callout-top-left">
+              <span class="callout-pill badge-red">Frame Anchor &rarr;</span>
+            </div>
+            <div class="callout callout-bottom-right">
+              <span class="callout-pill badge-blue">&nwarr; Max Stretch</span>
+            </div>
+          </div>
+
+          <div class="part-arrow part-arrow-red" aria-hidden="true">
+            <span class="arrow-shaft"></span>
+            <span class="arrow-head"></span>
+          </div>
+
+          <div class="part-info">
+            <span class="badge badge-red">Part 2 &middot; Pure Elastic Power</span>
+            <h3>Elastic Sling Cord</h3>
+            <p>
+              Pull back to unleash <span class="hl-red">EXPLOSIVE</span> stored energy! Anchored tight to the
+              wooden forks, the cord <span class="hl-blue">STRETCHES</span> deep at a 55&deg; angle and snaps forward
+              with lightning speed.
+            </p>
+            <ul class="part-notes">
+              <li><span class="note-arrow">&rarr;</span> <span class="hl-red">HIGH-TENSION</span> stretch packs serious potential energy</li>
+              <li><span class="note-arrow">&rarr;</span> Snaps back in a split second for maximum velocity</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="part-row">
+          <div class="part-media part-media-light">
+            <img id="part-img-pouch" class="part-img" alt="Projectile pouch piece from the Blender catapult model" />
+            <div class="callout callout-top-left">
+              <span class="callout-pill badge-blue">Projectile Seat &rarr;</span>
+            </div>
+            <div class="callout callout-bottom-right">
+              <span class="callout-pill badge-red">&nwarr; Clean Release</span>
+            </div>
+          </div>
+
+          <div class="part-arrow" aria-hidden="true">
+            <span class="arrow-shaft"></span>
+            <span class="arrow-head"></span>
+          </div>
+
+          <div class="part-info">
+            <span class="badge badge-blue">Part 3 &middot; Precision Payload Cradle</span>
+            <h3>Projectile Pouch</h3>
+            <p>
+              Built for <span class="hl-blue">PINPOINT</span> control from draw to release! This contoured pouch
+              grips your projectile <span class="hl-red">TIGHT</span> during the 55&deg; pullback, then lets go at
+              the exact peak for a clean, repeatable <span class="hl-blue">PARABOLIC</span> arc.
+            </p>
+            <ul class="part-notes">
+              <li><span class="note-arrow">&rarr;</span> <span class="hl-blue">LOCKED-IN</span> grip keeps every shot centered</li>
+              <li><span class="note-arrow">&rarr;</span> Zero-snag release for smooth, accurate flights</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="device-specs" class="device-specs-showcase" aria-label="Device Specifications">
+      <div class="device-specs-header">
+        <div>
+          <span class="badge badge-red">Full-Scale Powerhouse</span>
+          <h2>Commanding Size. <span class="hl-blue">SERIOUS</span> Power.</h2>
+        </div>
+        <p class="device-specs-tagline">
+          Not a tiny tabletop toy&mdash;this is <span class="hl-blue">FULL-SCALE</span> engineering built to
+          <span class="hl-red">DOMINATE</span> every single launch!
+        </p>
+      </div>
+
+      <div class="spec-pillars">
+        <div class="spec-pillar spec-pillar-blue">
+          <span class="spec-kicker">Towering Clearance</span>
+          <div class="spec-metric">3 <span class="spec-unit">feet</span></div>
+          <div class="spec-label">Height</div>
+          <p class="spec-sub">36 in &middot; Built <strong class="spec-em">TALL</strong> for massive arcs</p>
+        </div>
+
+        <div class="spec-pillar spec-pillar-red">
+          <span class="spec-kicker">Extended Draw</span>
+          <div class="spec-metric">4 &frac12; <span class="spec-unit">feet</span></div>
+          <div class="spec-label">Length</div>
+          <p class="spec-sub">54 in &middot; Extra span for <strong class="spec-em">MAX</strong> power</p>
+        </div>
+
+        <div class="spec-pillar spec-pillar-dark">
+          <span class="spec-kicker">Locked-Down Base</span>
+          <div class="spec-metric">20 <span class="spec-unit">inches</span></div>
+          <div class="spec-label">Width</div>
+          <p class="spec-sub">1.67 ft &middot; Wide stance for <strong class="spec-em">ZERO</strong> wobble</p>
+        </div>
+      </div>
+
+      <div class="specs-ad-cta">
+        <p><span class="hl-blue">BIG</span> frame. <span class="hl-red">PURE</span> elastic snap. Ready to see what it can do?</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#viewer-section">Test the 3D Model &uarr;</a>
+          <a class="btn btn-accent" href="reviews.html">See Product Reviews &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Model Catapult Physics Project &bull; Page 1: Product &bull;
+      <a href="reviews.html">Go to Product Reviews</a>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>
